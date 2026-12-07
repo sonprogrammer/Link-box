@@ -60,6 +60,13 @@ def next_task(tasks):
     return None
 
 
+def handoff_notes(tid):
+    """PROGRESS.md의 "다음 작업에 넘기는 메모" 중 이 작업 ID가 들어간 줄."""
+    text = (ROOT / "docs/PROGRESS.md").read_text()
+    section = text.split("### 다음 작업에 넘기는 메모", 1)[-1].split("\n### ", 1)[0]
+    return [line for line in section.splitlines() if re.search(rf"\b{tid}\b", line)]
+
+
 def changed_files():
     out = run(["git", "status", "--porcelain", "--untracked-files=all"]).stdout
     return [line[3:] for line in out.splitlines() if line]
@@ -114,7 +121,11 @@ def execute_one():
     tid = task["id"]
     print(f"[execute] {tid} {task['title']}")
     LOGS.mkdir(exist_ok=True)
-    prompt = IMPLEMENT.format(id=tid, block=task["block"])
+    notes = handoff_notes(tid)
+    base = IMPLEMENT.format(id=tid, block=task["block"])
+    if notes:
+        base += "\n앞선 작업의 리뷰에서 이 작업으로 넘긴 메모 (docs/PROGRESS.md). 반드시 반영한다:\n" + "\n".join(notes) + "\n"
+    prompt = base
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         print(f"[execute] 구현 세션 {attempt}/{MAX_ATTEMPTS}")
@@ -124,7 +135,7 @@ def execute_one():
         if verify.returncode == 0:
             break
         tail = "\n".join((verify.stdout + verify.stderr).splitlines()[-80:])
-        prompt = IMPLEMENT.format(id=tid, block=task["block"]) + RETRY.format(log=tail)
+        prompt = base + RETRY.format(log=tail)
     else:
         stop(f"{tid}: verify.sh가 {MAX_ATTEMPTS}번 실패했다. 변경은 작업 트리에 남겨 둔다. logs/{tid}-* 를 본다.")
 
