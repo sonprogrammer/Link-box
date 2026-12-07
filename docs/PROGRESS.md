@@ -24,6 +24,8 @@
 - T-020: DATA_MODEL §3의 bookmarks 권한 회수도 일부만 회수하는 방식이다. profiles처럼 `revoke all` 후 필요한 권한만 다시 준다 (T-010 리뷰: 남은 TRUNCATE는 RLS를 무시함)
 - T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
 - M2 전: 시드 사용자의 상태는 아직 모두 `pending`이다. DATA_MODEL §6의 상태로 채워야 한다
+- T-013: `src/proxy.ts`에서 서버 클라이언트를 만들 때도 `cookieOptions: { httpOnly: true }`를 준다. 빠뜨리면 세션 갱신 때 HttpOnly가 아닌 쿠키가 다시 써진다 (T-011 리뷰)
+- T-015: `src/lib/supabase/admin.ts`를 `src/app/auth/callback/`, `src/app/admin/` 밖에서 import하지 못하게 lint 규칙(`no-restricted-imports`)을 추가한다 (S-8, ADR-0006 §3, T-011 리뷰)
 
 ### T-010에서 관찰한 것 (skill, agent, execute.py 재료)
 
@@ -72,3 +74,4 @@
 | 2026-12-07 | T-005 완료: seed.sql(시드 사용자 5명, 관리 API 대신 SQL), tests/helpers(db, e2e 로그인 헬퍼). 서브에이전트 보안 리뷰 반영(SECURITY §5 체크리스트 3줄, 테스트는 로컬 주소에서만) |
 | 2026-12-07 | T-010 완료: profiles 마이그레이션 2개, db 테스트 7개, vitest.db.config.ts, verify.sh db 단계. 보안 리뷰 반영(권한 revoke all, 트리거 테스트 이름 축소), hook에 `--remote` 추가 |
 | 2026-12-07 | 최소 `scripts/execute.py` 작성 (작업 하나씩 새 세션, verify 재시도 3회, 범위 검사, 보안 리뷰 작업은 리뷰 보고서 후 멈춤). skills/agents 단계 생략 |
+| 2026-12-07 | T-011 완료 (execute.py 첫 실행, 1회 시도로 verify 통과). 리뷰 반영: SECURITY §5 이메일 변경 확인, ADMIN_EMAIL 빈 값 테스트 강화 |

@@ -94,6 +94,7 @@
 배포 전에 사람이 직접 확인한다.
 
 - [ ] Supabase Auth: **Email 제공자 끔**, Google만 켬
+- [ ] Supabase Auth: 이메일 확인(Confirm email)과 이메일 변경 확인(Secure email change)이 켜져 있음. 꺼져 있으면 구글 사용자가 API로 자기 이메일을 `ADMIN_EMAIL`로 바꿔 S-2를 통과할 수 있다 (T-011 리뷰)
 - [ ] Supabase Auth: 리다이렉트 허용 URL에 배포 도메인만 등록
 - [ ] Vercel 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_EMAIL` 설정
 - [ ] `SUPABASE_SECRET_KEY`와 `ADMIN_EMAIL`에 `NEXT_PUBLIC_` 접두사가 없음
