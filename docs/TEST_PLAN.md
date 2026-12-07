@@ -48,7 +48,7 @@ test("[NFR-1][S-11] javascript: URL은 insert가 거부된다", ...)
 | FR-9 회수·재승인 | 상태 전이 | 재승인 후 데이터 유지 | 회수 → 접근 거부 → 재승인 | | M3 |
 | NFR-1 URL 스킴 | 검증 함수 | `CHECK` 거부 | 오류 메시지 | | M2 |
 | NFR-2 XSS | 링크 스킴 검사 | | `<script>` 제목이 실행되지 않음 | lint: `dangerouslySetInnerHTML` 금지 | M2 |
-| NFR-3 비밀 값 | | | | gitleaks | M1 |
+| NFR-3 비밀 값 | `tests/unit/secrets.test.ts` (MVP에서 gitleaks 대신) | | | | M1 |
 | NFR-4 미승인 차단 | | `pending`·`rejected`·`revoked`·anon 차단 | 미승인 사용자의 Server Action 직접 호출 거부 | | M2 |
 | NFR-5 쿠키·HTTPS | | | 쿠키 `HttpOnly`, `SameSite` | `Secure`와 HTTPS는 배포 후 수동 확인 | M1 |
 | NFR-6 성능 | | | | perf 테스트 | MVP 이후 |

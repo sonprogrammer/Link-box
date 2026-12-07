@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { redirectTarget } from "@/lib/routing";
 
 // 세션 갱신과 상태별 분기 (ARCH §5, UI_DESIGN §3).
 // 화면 분기일 뿐 인가의 전부가 아니다. Server Action과 DB(RLS)도 각자 확인한다.
@@ -37,17 +38,7 @@ export async function proxy(request: NextRequest) {
   // 콜백은 세션을 만드는 곳이라 상태와 상관없이 통과시킨다. 나중에 /auth/ 아래 경로가 생겨도 통과시키지 않도록 정확히 비교한다.
   if (pathname === "/auth/callback") return response;
 
-  let target: string | null;
-  if (status === null) {
-    target = pathname === "/login" ? null : "/login";
-  } else if (status === "approved") {
-    target = ["/login", "/pending", "/denied"].includes(pathname) ? "/" : null;
-  } else {
-    // pending은 승인 대기, 나머지(rejected, revoked, denied)는 접근 거부로만 보낸다.
-    const only = status === "pending" ? "/pending" : "/denied";
-    target = pathname === only ? null : only;
-  }
-
+  const target = redirectTarget(status, pathname);
   if (!target) return response;
 
   const redirect = NextResponse.redirect(new URL(target, request.url));

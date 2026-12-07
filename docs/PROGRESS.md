@@ -16,7 +16,6 @@
   - [x] 빈 상태에서 `scripts/verify.sh` 통과 (기본, `--full` 모두 통과 확인) → 사람 확인 → 커밋
 - 다음: `python3 scripts/execute.py`로 자동 작업 실행 (T-011부터). 로컬 Supabase를 켜고, 작업 트리가 깨끗해야 한다
   - 보안 리뷰가 필요한 작업은 verify 통과 뒤 `logs/T-xxx-review.md`를 쓰고 커밋 없이 멈춘다 → 사람이 확인·반영·커밋
-  - T-020은 수동 T-015(M1 마무리)에 의존하므로 자동 실행은 T-014까지 간다
 - 결정(2026-12-07): 절차가 이 규모에 비해 무거워서 skills/agents 단계는 건너뛰고 최소 execute.py로 바로 자동화한다
 
 ### 다음 작업에 넘기는 메모
@@ -25,9 +24,7 @@
 - T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
 - T-014: `/pending`, `/denied` 화면(UI_DESIGN §4.2, §4.3)에 [로그아웃] 버튼을 붙인다. T-013은 로그아웃 액션이 없어 버튼을 넣지 않았다
 - T-013: `src/proxy.ts`에서 서버 클라이언트를 만들 때도 `cookieOptions: { httpOnly: true }`를 준다. 빠뜨리면 세션 갱신 때 HttpOnly가 아닌 쿠키가 다시 써진다 (T-011 리뷰)
-- T-015: FR-1(로그인)과 관리자 자동 승인에는 아직 자동 테스트가 없다. M1을 끝내기 전에 추적성 검사가 FR-1을 요구한다. e2e(시드 사용자 로그인 → 화면 확인)로 채우고, 실제 구글 로그인은 SECURITY §5에서 사람이 확인한다 (T-012 리뷰)
-- T-015: 상태별 분기 중 `rejected`와 프로필 없음(`denied`) → `/denied`는 e2e에 없다. 분기 로직이 `src/proxy.ts` 안에 있어 unit 테스트도 없다 (T-013 리뷰)
-- T-015: `src/lib/supabase/admin.ts`를 `src/app/auth/callback/`, `src/app/admin/` 밖에서 import하지 못하게 lint 규칙(`no-restricted-imports`)을 추가한다 (S-8, ADR-0006 §3, T-011 리뷰)
+- T-033: 관리자 자동 승인(로그인 콜백)은 자동 테스트가 없다. 배포 후 실제 구글 로그인으로 확인한다 (T-012 리뷰)
 
 ### T-010에서 관찰한 것 (skill, agent, execute.py 재료)
 
@@ -81,3 +78,4 @@
 | 2026-12-07 | T-013 완료 (execute.py, 1회 시도로 verify 통과, T-011 메모의 httpOnly를 세션이 스스로 반영). 리뷰 반영: 토큰 갱신 응답에 캐시 금지 헤더, `/auth/callback`만 통과, 시드 상태를 seed.sql로 옮기고 e2e의 DB 변경 제거. execute.py가 PROGRESS의 작업별 메모를 프롬프트에 넣도록 수정 |
 | 2026-12-07 | T-014 완료 (execute.py, 1회 시도로 verify 통과). 범위 칸이 경로가 아니어서 범위 검사에 걸려 멈춤 → 사람이 변경 확인 후 범위 보정·커밋. 자동 실행은 수동 작업 T-015 앞에서 멈춤 |
 | 2026-12-07 | TASKS 재구성: 남은 14개 → 5개 (T-015, T-020 DB+검증, T-023 화면, T-030 관리자 승인, T-033). NFR-6 성능 테스트는 MVP 이후 (PRD §9) |
+| 2026-12-07 | T-015 M1 마무리: 분기 로직을 `src/lib/routing.ts`로 빼고 unit 테스트(rejected, 프로필 없음 포함), S-8 lint 규칙(admin.ts import 제한), NFR-3 비밀 값 스캔 테스트(gitleaks 대신). verify --full과 M1 추적성 통과 |
