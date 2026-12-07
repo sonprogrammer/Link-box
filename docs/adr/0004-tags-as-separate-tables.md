@@ -1,6 +1,6 @@
 # ADR-0004: 태그는 별도 테이블(tags, bookmark_tags)로 저장한다
 
-- 상태: 승인 (Accepted)
+- 상태: 대체됨 (Superseded) → [ADR-0005](0005-tags-as-text-array.md)
 - 날짜: 2026-12-07
 - 관련 요구사항: FR-3, FR-5, NFR-6, NFR-7
 

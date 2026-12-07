@@ -1,6 +1,6 @@
 # ADR-0003: 승인 상태는 profiles 테이블에, 접근 차단은 미들웨어와 RLS 두 겹으로 한다
 
-- 상태: 승인 (Accepted)
+- 상태: 승인 (Accepted), [ADR-0006](0006-access-control-hardening.md)으로 보완됨
 - 날짜: 2026-12-07
 - 관련 요구사항: FR-1, FR-7, FR-8, FR-9, NFR-4, NFR-7, NFR-8
 
