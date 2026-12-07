@@ -99,6 +99,9 @@
 - [ ] `SUPABASE_SECRET_KEY`와 `ADMIN_EMAIL`에 `NEXT_PUBLIC_` 접두사가 없음
 - [ ] 브라우저 개발자 도구에서 세션 쿠키가 `HttpOnly`, `Secure`, `SameSite`인지 확인 (NFR-5)
 - [ ] Supabase 대시보드의 Security Advisor에 경고가 없음 (RLS 누락 등)
+- [ ] 원격 DB에 `db push --include-seed`나 `db reset --linked`를 쓰지 않음. 시드(`supabase/seed.sql`)의 테스트 사용자는 비밀번호가 저장소에 공개되어 있다
+- [ ] 운영 `auth.users`에 `@example.com` 사용자가 없음
+- [ ] 운영 `ADMIN_EMAIL`이 로컬 테스트 값(`admin@example.com`)이 아님
 - [ ] 관리자 계정으로 로그인해 자동 승인되는지 확인
 - [ ] 다른 구글 계정으로 로그인해 승인 대기 화면이 나오는지 확인
 
