@@ -51,7 +51,7 @@ test("[NFR-1][S-11] javascript: URL은 insert가 거부된다", ...)
 | NFR-3 비밀 값 | | | | gitleaks | M1 |
 | NFR-4 미승인 차단 | | `pending`·`rejected`·`revoked`·anon 차단 | 미승인 사용자의 Server Action 직접 호출 거부 | | M2 |
 | NFR-5 쿠키·HTTPS | | | 쿠키 `HttpOnly`, `SameSite` | `Secure`와 HTTPS는 배포 후 수동 확인 | M1 |
-| NFR-6 성능 | | | | perf 테스트 | M2 |
+| NFR-6 성능 | | | | perf 테스트 | MVP 이후 |
 | NFR-7 데이터 격리 | | 남의 북마크 읽기·삭제·대리 추가 거부, 검색 결과 격리 | | | M2 |
 | NFR-8 관리자 전용 | 관리자 판별 | 자기 `status` 변경 불가, 트리거 함수 호출 불가 | 일반 사용자의 `/admin`, 관리자 액션 거부 | | M3 |
 

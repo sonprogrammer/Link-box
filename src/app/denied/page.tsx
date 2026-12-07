@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/app/auth/actions";
 
 // 접근 거부 화면 (UI_DESIGN §4.3, FR-7). 이 화면으로 보내는 판단은 proxy가 한다.
 // 거절(rejected)과 회수(revoked)를 구분해 보여 주지 않는다.
-// 로그아웃 버튼은 T-014(로그아웃 Server Action)에서 붙인다.
 export default function DeniedPage() {
   return (
     <main className="flex flex-1 items-center justify-center p-4">
@@ -14,6 +14,11 @@ export default function DeniedPage() {
         <Suspense>
           <AccountEmail />
         </Suspense>
+        <form action={signOut} className="flex justify-end">
+          <button type="submit" className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100">
+            로그아웃
+          </button>
+        </form>
       </div>
     </main>
   );

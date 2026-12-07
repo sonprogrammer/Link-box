@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/app/auth/actions";
 
 // 승인 대기 화면 (UI_DESIGN §4.2, FR-7). 이 화면으로 보내는 판단은 proxy가 한다.
 // 새로고침하면 proxy가 상태를 다시 확인하고, 승인됐으면 /로 보낸다.
-// 로그아웃 버튼은 T-014(로그아웃 Server Action)에서 붙인다.
 export default function PendingPage() {
   return (
     <main className="flex flex-1 items-center justify-center p-4">
@@ -14,6 +14,11 @@ export default function PendingPage() {
         <Suspense>
           <AccountEmail />
         </Suspense>
+        <form action={signOut} className="flex justify-end">
+          <button type="submit" className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100">
+            로그아웃
+          </button>
+        </form>
       </div>
     </main>
   );

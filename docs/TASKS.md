@@ -21,7 +21,8 @@
 | 완료 조건 | 목록 | 모두 만족해야 `done` |
 
 - 모든 자동 작업의 공통 완료 조건: **`scripts/verify.sh` 통과**, 그리고 **ID마다 테스트가 최소 하나** 있음 (TEST_PLAN §2).
-- 작업 크기 기준: 한 번의 자동 실행으로 끝낼 수 있는 크기. 크면 쪼갠다.
+- 작업 크기 기준: 한 번의 자동 실행으로 끝낼 수 있는 크기. 크면 쪼갠다. 단, MVP에서는 기능 단위(DB, 화면, 관리)로 묶는다 (2026-12-07 재구성)
+- 범위 칸에는 경로만 적는다. `execute.py`가 백틱 안의 경로로 범위를 검사한다 (T-014에서 배움)
 
 ---
 
@@ -152,12 +153,12 @@
   - e2e: 미로그인 → `/login`, carol(`pending`) → `/pending`, dave(`revoked`) → `/denied`
 
 ### T-014 로그아웃과 쿠키 속성
-- 상태: todo
+- 상태: done
 - 실행: 자동
 - 의존: T-013
 - ID: FR-1, NFR-5
 - 보안 리뷰: -
-- 범위: 로그아웃 Server Action, `tests/e2e/`
+- 범위: `src/app/auth/actions.ts`, `src/app/pending/`, `src/app/denied/`, `tests/e2e/` (실행 후 보정: 처음엔 경로 대신 "로그아웃 Server Action"이라 적어 execute.py 범위 검사에 걸림)
 - 완료 조건:
   - 모든 화면의 로그아웃 버튼 동작
   - e2e: 세션 쿠키가 `HttpOnly`, `SameSite`를 가짐 (T-003 결과에 따름)
@@ -178,142 +179,63 @@
 
 ## M2. 북마크
 
-### T-020 bookmarks 테이블, 제약, RLS
+> 2026-12-07 재구성: MVP 규모에 비해 작업이 잘게 나뉘어 있어 합쳤다. 옛 T-021, T-022는 T-020으로, 옛 T-024~T-026은 T-023으로, 옛 T-028(M2 마무리)은 T-033으로 합쳤다. 옛 T-027(성능 테스트, NFR-6)은 MVP에서 뺐다 (PRD §9). 빈 번호는 다시 쓰지 않는다.
+
+### T-020 북마크 DB와 입력 검증
 - 상태: todo
 - 실행: 자동
 - 의존: T-015
-- ID: FR-3, NFR-1, NFR-4, NFR-7, S-7, S-11
+- ID: FR-2, FR-3, FR-5, NFR-1, NFR-4, NFR-7, S-7, S-10, S-11, S-13
 - 보안 리뷰: 필요
-- 범위: `supabase/migrations/`, `tests/db/`
+- 범위: `supabase/migrations/`, `tests/db/`, `src/lib/validation.ts`, `tests/unit/`
 - 완료 조건:
-  - DATA_MODEL §3 마이그레이션 (§5 순서 3, 4)
-  - db 테스트: DATA_MODEL §6의 NFR-1, NFR-4, NFR-7, FR-3 항목 전부
+  - DATA_MODEL §3, §4 마이그레이션 (§5 순서 3, 4, 5): `tags_are_valid`, `is_approved`, `bookmarks`(제약, RLS, 권한), `search_bookmarks`
+  - db 테스트: DATA_MODEL §6의 NFR-1, NFR-4, NFR-7, FR-3, FR-5 항목 전부. 검색은 제목 부분 일치, 태그 일치, `%`·`_` 이스케이프, 남의 북마크 미포함
+  - `src/lib/validation.ts`: URL, 제목, 태그 검증과 태그 정규화 (PRD §3.1), 링크 출력 전 스킴 검사 함수
+  - unit 테스트는 db 테스트와 **같은 입력 케이스**를 쓴다 (S-11)
 
-### T-021 입력 검증과 링크 출력 검사
+### T-023 북마크 화면
 - 상태: todo
 - 실행: 자동
 - 의존: T-020
-- ID: FR-2, FR-3, NFR-1, S-11, S-13
-- 보안 리뷰: -
-- 범위: `src/lib/validation.ts`, `tests/unit/`
-- 완료 조건:
-  - URL, 제목, 태그 검증과 태그 정규화 (PRD §3.1)
-  - 링크 출력 전 스킴 검사 함수
-  - unit 테스트는 T-020의 db 테스트와 **같은 입력 케이스**를 씀 (S-11)
-
-### T-022 검색 함수
-- 상태: todo
-- 실행: 자동
-- 의존: T-020
-- ID: FR-5, NFR-7, S-10
+- ID: FR-2, FR-3, FR-4, FR-5, FR-6, NFR-2, S-4, S-13
 - 보안 리뷰: 필요
-- 범위: `supabase/migrations/`, `tests/db/`
+- 범위: `src/app/(app)/`, `src/app/page.tsx`, `tests/e2e/`
 - 완료 조건:
-  - DATA_MODEL §4 `search_bookmarks` (§5 순서 5)
-  - db 테스트: 제목 부분 일치, 태그 일치, `%`·`_` 이스케이프, 남의 북마크 미포함
-
-### T-023 북마크 목록 화면
-- 상태: todo
-- 실행: 자동
-- 의존: T-021
-- ID: FR-4, NFR-2
-- 보안 리뷰: -
-- 범위: `src/app/(app)/page.tsx`, `tests/e2e/`
-- 완료 조건:
-  - UI_DESIGN §4.4 목록, 빈 상태, 관리자 링크(관리자에게만)
-  - e2e: 최신순 표시, `<script>` 제목이 실행되지 않음
-
-### T-024 북마크 추가
-- 상태: todo
-- 실행: 자동
-- 의존: T-023
-- ID: FR-2, FR-3, S-4
-- 보안 리뷰: 필요
-- 범위: `src/app/(app)/actions.ts`, `src/app/(app)/`, `tests/e2e/`
-- 완료 조건:
-  - 추가 Server Action: 사용자 확인 → 검증 → 저장
-  - UI_DESIGN §4.4 추가 중·성공·입력 오류 상태
-  - e2e: 추가 성공, 오류 메시지, carol이 Server Action을 직접 호출하면 거부
-
-### T-025 북마크 삭제
-- 상태: todo
-- 실행: 자동
-- 의존: T-024
-- ID: FR-6
-- 보안 리뷰: -
-- 범위: `src/app/(app)/actions.ts`, `tests/e2e/`
-- 완료 조건: 확인 후 삭제, e2e 테스트
-
-### T-026 검색 화면
-- 상태: todo
-- 실행: 자동
-- 의존: T-022, T-023
-- ID: FR-5
-- 보안 리뷰: -
-- 범위: `src/app/(app)/`, `tests/e2e/`
-- 완료 조건: `/?q=` 검색, 결과 없음 상태, 검색 지우기, 태그 클릭 검색. e2e 테스트
-
-### T-027 성능 테스트
-- 상태: todo
-- 실행: 자동
-- 의존: T-022
-- ID: NFR-6
-- 보안 리뷰: -
-- 범위: `tests/perf/`, 시드
-- 완료 조건: 북마크 1,000개 시드로 목록·검색의 p95를 측정하고 1초 이하인지 검사. 넘으면 인덱스 추가 여부를 사람에게 보고
-
-### T-028 M2 마무리
-- 상태: todo
-- 실행: 수동
-- 의존: T-024, T-025, T-026, T-027
-- ID: -
-- 보안 리뷰: -
-- 범위: -
-- 완료 조건: `scripts/verify.sh --full` 통과, M2 추적성 검사 통과, 사람이 직접 화면 확인
+  - 기본 템플릿 `src/app/page.tsx`를 지우고 `src/app/(app)/page.tsx`를 `/`로 쓴다
+  - UI_DESIGN §4.4: 목록(최신순), 빈 상태, 관리자 링크(관리자에게만), 로그아웃 버튼(`src/app/auth/actions.ts`의 `signOut`), 링크는 스킴 검사 후 출력
+  - 추가 Server Action: 사용자 확인(S-4) → 검증 → 저장. 추가 중·성공·입력 오류 상태
+  - 삭제 Server Action: 확인 후 삭제
+  - 검색: `/?q=`, 결과 없음 상태, 검색 지우기, 태그 클릭 검색
+  - e2e: 최신순 표시, `<script>` 제목이 실행되지 않음, 추가 성공과 오류 메시지, 삭제, 검색, carol이 Server Action을 직접 호출하면 거부
 
 ---
 
 ## M3. 사용자 승인
 
-### T-030 상태 전이 규칙
-- 상태: todo
-- 실행: 자동
-- 의존: T-028
-- ID: FR-8, FR-9
-- 보안 리뷰: -
-- 범위: `src/lib/`, `tests/unit/`
-- 완료 조건: ADR-0006 §5 전이표를 함수로 구현. unit 테스트로 허용 전이 전부와 대표적인 금지 전이(→ `pending` 등) 검증
+> 2026-12-07 재구성: 옛 T-030~T-032를 T-030 하나로 합쳤다.
 
-### T-031 관리자 페이지
+### T-030 관리자 승인
 - 상태: todo
 - 실행: 자동
-- 의존: T-030
-- ID: FR-8, NFR-8, S-3
-- 보안 리뷰: 필요
-- 범위: `src/app/admin/`, `tests/e2e/`
-- 완료 조건:
-  - 페이지 안에서 관리자 재확인 후 service role로 목록 조회. 관리자 본인 제외
-  - UI_DESIGN §4.5 탭과 빈 상태
-  - e2e: alice가 `/admin`에 접근하면 `/`로 이동
-
-### T-032 승인·거절·회수 액션
-- 상태: todo
-- 실행: 자동
-- 의존: T-031
+- 의존: T-023
 - ID: FR-8, FR-9, NFR-8, S-3, S-4
 - 보안 리뷰: 필요
-- 범위: `src/app/admin/`, `tests/e2e/`
+- 범위: `src/lib/transitions.ts`, `tests/unit/`, `src/app/admin/`, `tests/e2e/`
 - 완료 조건:
-  - 관리자 확인 → 전이 검사 → 변경. 이미 처리된 경우 안내
-  - e2e: 승인, 거절, 회수 후 접근 거부, 재승인 후 데이터 유지, alice가 관리자 액션을 직접 호출하면 거부
+  - `src/lib/transitions.ts`: ADR-0006 §5 전이표. unit 테스트로 허용 전이 전부와 대표적인 금지 전이(→ `pending` 등)
+  - 관리자 페이지: 페이지 안에서 `isAdmin`으로 재확인 후 service role로 목록 조회, 관리자 본인 제외. UI_DESIGN §4.5 탭과 빈 상태
+  - 승인·거절·회수 Server Action: 관리자 확인 → 전이 검사 → 변경. 이미 처리된 경우 안내
+  - e2e: alice가 `/admin`에 접근하면 `/`로 이동, 승인, 거절, 회수 후 접근 거부, 재승인 후 데이터 유지, alice가 관리자 액션을 직접 호출하면 거부
 
-### T-033 M3 마무리와 배포
+### T-033 마무리와 배포
 - 상태: todo
 - 실행: 수동
-- 의존: T-032
+- 의존: T-030
 - ID: -
 - 보안 리뷰: -
 - 범위: -
 - 완료 조건:
   - `scripts/verify.sh --full` 통과, 전체 추적성 검사 통과
+  - 사람이 로컬에서 화면 흐름 전체 확인 (옛 T-028 포함)
   - Vercel 배포, SECURITY §5 배포 체크리스트 전부 확인
