@@ -4,15 +4,18 @@
 
 ## 현재 위치
 
-- 완료: T-001, T-002, T-003 (TASKS.md 상태 참고)
-- 진행 중: **T-004 하네스 구성**
+- 완료: T-001, T-002, T-003, T-004 (TASKS.md 상태 참고)
+- 완료한 작업 메모: **T-004 하네스 구성**
   - [x] `/init`으로 `CLAUDE.md` 초안 생성 (아직 다듬기 전)
-  - [ ] CLAUDE.md 다듬기 (아래 "CLAUDE.md에 넣을 규칙")
-  - [ ] `.claude/settings.json`: 권한과 hooks 등록
-  - [ ] hooks (아래 "hook 후보")
-  - [ ] `scripts/verify.sh` (`--full` 포함), 추적성 검사 스크립트 (TEST_PLAN §2, §6)
-  - [ ] 빈 상태에서 `scripts/verify.sh` 통과 → 사람 확인 → 커밋
-- 다음: T-005 테스트 시드와 세션 헬퍼 → T-010 (첫 개발 작업, 수동으로 하며 반복 절차 관찰) → skills/agents → `scripts/execute.py`
+  - [x] CLAUDE.md 다듬기 (아래 "CLAUDE.md에 넣을 규칙"). 커밋 규칙은 자동화와 부딪힐 수 있어 넣지 않기로 함
+  - [x] `.claude/settings.json`: 권한과 hooks 등록 (supabase MCP의 원격 변경 도구 deny 포함)
+  - [x] hooks (아래 "hook 후보") → `.claude/hooks/guard.mjs`. 키 출력 명령은 출력을 파일로 보내지 않으면 차단
+  - [x] `scripts/verify.sh` (`--full` 포함), `scripts/check-trace.mjs` (TEST_PLAN §2, §6). T-004 완료 조건만 구현하기로 함:
+    - db, perf 단계와 `--e2e <파일>` 옵션은 그 테스트를 만드는 작업(T-005, T-027)에서 추가
+    - gitleaks(시크릿 스캔, TEST_PLAN §1)는 아직 넣지 않음. 넣을 작업을 정해야 함 (후보: T-033 배포 전)
+  - [x] 빈 상태에서 `scripts/verify.sh` 통과 (기본, `--full` 모두 통과 확인) → 사람 확인 → 커밋
+- 다음: **T-005** 테스트 시드와 세션 헬퍼 (db 테스트 실행 방법을 정하고 verify.sh에 db 단계 추가)
+- 그다음: T-010 (첫 개발 작업, 수동으로 하며 반복 절차 관찰) → skills/agents → `scripts/execute.py`
 
 ## 작업 방식 (이 프로젝트에서 합의한 것)
 
@@ -49,3 +52,4 @@
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-07 | PRD, ARCH, ADR-0001~0007, DATA_MODEL, SECURITY, UI_DESIGN, TEST_PLAN, TASKS 작성. 설계 리뷰(서브에이전트) 반영. T-001~003 완료. T-004 시작(CLAUDE.md 초안) |
+| 2026-12-07 | T-004 완료: CLAUDE.md 규칙, settings.json(권한, hook), guard.mjs, verify.sh, check-trace.mjs. 범위를 T-004 완료 조건으로 줄임(gitleaks, db/perf 단계는 뒤로) |

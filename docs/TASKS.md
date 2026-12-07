@@ -72,7 +72,7 @@
   - 주의: Supabase CLI v3의 `status -o json`은 stderr를 버리거나(`2>/dev/null`) 파이프로 넘기면 stdout이 빌 때가 있다. stdout과 stderr를 모두 파일로 받는다
 
 ### T-004 하네스 구성
-- 상태: todo
+- 상태: done
 - 실행: 수동
 - 의존: T-003
 - ID: -
@@ -81,7 +81,7 @@
 - 완료 조건:
   - `/init`으로 CLAUDE.md 초안을 만들고, 문서의 핵심 규칙을 더해 다듬음
   - `.claude/settings.json`: 권한, hooks (SECURITY S-17, S-18)
-  - `scripts/verify.sh` (`--full` 포함), `scripts/check-trace` (TEST_PLAN §2, §6)
+  - `scripts/verify.sh` (`--full` 포함), `scripts/check-trace.mjs` (TEST_PLAN §2, §6)
   - 비어 있는 상태에서 `scripts/verify.sh` 통과
 
 ### T-005 테스트 시드와 세션 헬퍼
