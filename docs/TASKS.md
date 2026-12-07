@@ -40,7 +40,7 @@
   - `.env.example` 작성 (값은 비움, ARCH §6의 변수 목록)
 
 ### T-002 로컬 Supabase 준비
-- 상태: todo
+- 상태: done
 - 실행: 수동
 - 의존: T-001
 - ID: -
@@ -62,6 +62,7 @@
   - 시드 사용자의 로그인 제공자를 `google`로 설정하고, Playwright 브라우저에 세션을 넣을 수 있는가 → TEST_PLAN §5
   - `@supabase/ssr`로 세션 쿠키를 `HttpOnly`로 설정할 수 있는가 → ADR-0006 §7, NFR-5
   - 설치된 Next.js에서 미들웨어 파일 이름이 `middleware.ts`인가 `proxy.ts`인가 → ARCH §3
+  - Supabase의 새 키 형식(`publishable` / `secret`)과 기존 키(`anon` / `service_role`) 중 무엇을 쓸 것인가 → ARCH §6, `.env.example`
 
 ### T-004 하네스 구성
 - 상태: todo
