@@ -52,7 +52,7 @@
   - `supabase db reset`이 오류 없이 동작
 
 ### T-003 스파이크: 불확실한 부분 확인
-- 상태: todo
+- 상태: done
 - 실행: 수동
 - 의존: T-002
 - ID: -
@@ -63,6 +63,13 @@
   - `@supabase/ssr`로 세션 쿠키를 `HttpOnly`로 설정할 수 있는가 → ADR-0006 §7, NFR-5
   - 설치된 Next.js에서 미들웨어 파일 이름이 `middleware.ts`인가 `proxy.ts`인가 → ARCH §3
   - Supabase의 새 키 형식(`publishable` / `secret`)과 기존 키(`anon` / `service_role`) 중 무엇을 쓸 것인가 → ARCH §6, `.env.example`
+- 결과:
+  - 세션 주입: 가능. `app_metadata.provider = google` 시드 + 비밀번호 로그인 + `@supabase/ssr`이 만든 쿠키 사용 → TEST_PLAN §5
+  - `HttpOnly`: 가능. 서버 클라이언트 `cookieOptions`로 설정 (기본값은 `false`) → ARCH §3
+  - 미들웨어: `src/proxy.ts` (Next.js 16에서 이름 변경) → ARCH §3
+  - 키: 새 키 채택 → ADR-0007
+  - 덤: Server Action CSRF는 Next.js가 Origin/Host 비교로 막음 → SECURITY §4
+  - 주의: Supabase CLI v3의 `status -o json`은 stderr를 버리거나(`2>/dev/null`) 파이프로 넘기면 stdout이 빌 때가 있다. stdout과 stderr를 모두 파일로 받는다
 
 ### T-004 하네스 구성
 - 상태: todo
@@ -138,7 +145,7 @@
 - 의존: T-012
 - ID: FR-7, S-5
 - 보안 리뷰: 필요
-- 범위: `src/middleware.ts`(또는 `proxy.ts`), `src/app/pending/`, `src/app/denied/`, `tests/e2e/`
+- 범위: `src/proxy.ts`, `src/app/pending/`, `src/app/denied/`, `tests/e2e/`
 - 완료 조건:
   - 세션 갱신, 상태별 분기 (ARCH §5, UI_DESIGN §3)
   - UI_DESIGN §4.2, §4.3 화면

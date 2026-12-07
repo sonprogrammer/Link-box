@@ -16,7 +16,7 @@
 | **perf** | NFR-6 응답 시간 | Vitest + supabase-js | 로컬 Supabase | 수십 초 |
 | **정적 검사** | lint, 타입, 시크릿 스캔, 요구사항 추적성 | ESLint, `tsc`, gitleaks, 추적성 스크립트 | Node | 수 초 |
 
-- db 테스트를 SQL(pgTAP)이 아니라 supabase-js로 쓰는 이유: SECURITY의 공격자 A1·A3가 실제로 쓰는 경로(공개 anon 키 + REST API)를 그대로 재현할 수 있고, 앱과 같은 언어(TypeScript)를 쓴다.
+- db 테스트를 SQL(pgTAP)이 아니라 supabase-js로 쓰는 이유: SECURITY의 공격자 A1·A3가 실제로 쓰는 경로(공개 publishable 키 + REST API)를 그대로 재현할 수 있고, 앱과 같은 언어(TypeScript)를 쓴다.
 
 ## 2. 테스트 이름 규칙 (추적성)
 
@@ -69,10 +69,11 @@ test("[NFR-1][S-11] javascript: URL은 insert가 거부된다", ...)
 **방법**:
 - 구글 로그인 화면 자체는 **자동화하지 않는다.** 배포 체크리스트(SECURITY §5)에서 사람이 확인한다.
 - **로컬 테스트 환경에서만** Supabase의 이메일·비밀번호 로그인을 켜고, 시드 사용자로 로그인해 세션을 만든다. 배포 환경에서는 꺼져 있다. (ADR-0006 §2)
-- 관리자 판별(S-2)은 "구글 로그인" 조건을 포함하므로, 시드 사용자는 Supabase 관리 API로 로그인 제공자 정보를 `google`로 설정해 만든다.
+- 관리자 판별(S-2)은 "구글 로그인" 조건을 포함하므로, 시드 사용자는 Supabase 관리 API(secret 키)로 `app_metadata`의 `provider`를 `google`로 설정해 만든다. 비밀번호로 로그인해도 `getUser()`는 `google`을 돌려준다.
+- e2e의 세션은 테스트 헬퍼가 `@supabase/ssr` 서버 클라이언트로 로그인해 **라이브러리가 만든 쿠키를 그대로** Playwright 브라우저에 넣는다. 쿠키 형식을 직접 만들지 않는다. 쿠키 도메인은 `localhost`로 맞춘다.
 - **앱 코드에 테스트 전용 로그인 경로를 만들지 않는다.** 배포 환경에 남으면 그대로 뒷문이 된다.
 
-> **확인 필요**: 시드 사용자의 제공자 정보를 `google`로 설정할 수 있는지, 그리고 Playwright 브라우저에 `@supabase/ssr` 형식의 세션 쿠키를 넣는 방법은 M1 첫 작업에서 짧게 시험해 확정한다. 안 되면 이 절을 고친다.
+> T-003 스파이크에서 위 방법이 로컬 Supabase에서 동작하는 것을 확인했다. (브라우저에 넣는 마지막 단계는 T-005에서 확인)
 
 ## 6. 언제 무엇을 실행하나
 

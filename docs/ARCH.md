@@ -2,7 +2,7 @@
 
 - 상태: 확정 (Approved)
 - 작성일: 2026-12-07
-- 근거: [PRD](PRD.md), [ADR-0001](adr/0001-use-nextjs.md), [ADR-0002](adr/0002-use-vercel-and-supabase.md), [ADR-0003](adr/0003-access-control.md), [ADR-0005](adr/0005-tags-as-text-array.md), [ADR-0006](adr/0006-access-control-hardening.md)
+- 근거: [PRD](PRD.md), [ADR-0001](adr/0001-use-nextjs.md), [ADR-0002](adr/0002-use-vercel-and-supabase.md), [ADR-0003](adr/0003-access-control.md), [ADR-0005](adr/0005-tags-as-text-array.md), [ADR-0006](adr/0006-access-control-hardening.md), [ADR-0007](adr/0007-use-new-api-keys.md)
 
 ## 1. 개요
 
@@ -18,7 +18,7 @@
 │  ③ Server Actions: 북마크 추가·삭제, 승인·거절·회수      │
 │  ④ 로그인 콜백: 세션 생성, 관리자면 approved로 맞춤      │
 └───────────────┬──────────────────────┬───────────────────┘
-                │ anon 키 + 사용자 세션 │ service role 키
+                │ publishable 키+세션  │ secret 키
                 │                      │ (④, 관리자 페이지와 액션만)
                 ▼                      ▼
 ┌──────────────────────── Supabase ───────────────────────┐
@@ -48,7 +48,7 @@
 
 ```
 src/
-├── middleware.ts               ① 세션 갱신과 접근 분기 (아래 참고)
+├── proxy.ts                    ① 세션 갱신과 접근 분기 (Next.js 16의 Proxy, 구 middleware)
 ├── app/
 │   ├── login/                  로그인 화면 (공개)
 │   ├── auth/callback/          ④ 로그인 콜백 (공개)
@@ -60,7 +60,7 @@ src/
 │   └── admin/                  관리자 페이지와 관리자 Server Actions
 └── lib/
     ├── supabase/
-    │   ├── server.ts           서버용 클라이언트 (anon 키 + 사용자 세션)
+    │   ├── server.ts           서버용 클라이언트 (publishable 키 + 사용자 세션, 쿠키 httpOnly)
     │   └── admin.ts            service role 클라이언트 ※ 사용 허용: auth/callback, admin/ 만
     ├── auth.ts                 getUser() 래퍼, 관리자 판별 (이메일 정규화, 구글, 이메일 확인)
     └── validation.ts           URL, 제목, 태그 입력 검증과 태그 정규화
@@ -73,7 +73,8 @@ tests/
 ```
 
 - 브라우저용 Supabase 클라이언트(`client.ts`)는 만들지 않는다. (ADR-0006 §7)
-- Next.js 최신 버전에서는 `middleware.ts`의 이름이 `proxy.ts`로 바뀌었을 수 있다. 프로젝트를 만들 때 설치된 버전의 문서를 확인하고 이름을 맞춘다.
+- Next.js 16부터 `middleware`는 `proxy`로 이름이 바뀌었다(T-003 확인). 문서에서 "미들웨어"는 이 `proxy.ts`를 가리킨다.
+- 세션 쿠키는 서버 클라이언트의 `cookieOptions`로 `httpOnly: true`를 설정한다(T-003 확인, NFR-5).
 
 ## 4. 데이터 모델 요약
 
@@ -115,14 +116,14 @@ tests/
 | 비밀 값 / 키 | 사용 위치 | 클라이언트 노출 |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | 서버 | 허용 (공개 값) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 서버 | 허용 (공개 키. 공격자도 알 수 있다고 가정하고, RLS와 `CHECK`로 보호) |
-| `SUPABASE_SERVICE_ROLE_KEY` | `src/lib/supabase/admin.ts`에서만. 이 모듈은 `auth/callback`과 `admin/`에서만 가져다 씀 | **금지** (RLS 우회) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 서버 | 허용 (공개 키. 공격자도 알 수 있다고 가정하고, RLS와 `CHECK`로 보호) |
+| `SUPABASE_SECRET_KEY` | `src/lib/supabase/admin.ts`에서만. 이 모듈은 `auth/callback`과 `admin/`에서만 가져다 씀 | **금지** (RLS 우회) |
 | `ADMIN_EMAIL` | `src/lib/auth.ts` | 금지 |
 | 구글 OAuth 클라이언트 시크릿 | Supabase 대시보드 설정에만 | 금지 (앱 코드에 없음) |
 
 **배포 체크리스트** (상세는 `SECURITY.md`)
 - Supabase Auth에서 Email 제공자를 끄고 Google만 허용
-- Vercel 환경 변수에 `ADMIN_EMAIL`, `SUPABASE_SERVICE_ROLE_KEY` 설정
+- Vercel 환경 변수에 `ADMIN_EMAIL`, `SUPABASE_SECRET_KEY` 설정
 - 세션 쿠키가 `HttpOnly`, `Secure`, `SameSite`로 설정되는지 확인 (NFR-5)
 
 ## 7. API 명세를 따로 두지 않는 이유
@@ -130,7 +131,7 @@ tests/
 외부에 공개하는 HTTP API가 없다. 화면은 Next.js Server Actions로만 서버와 통신한다.
 따라서 `API_SPEC.md`는 만들지 않는다. 외부 API가 필요해지면 그때 새 ADR과 함께 추가한다.
 
-단, Supabase는 anon 키로 접근할 수 있는 REST API를 자동으로 공개한다. 이 API는 앱이 쓰지 않더라도 **공격 경로로 간주**하고, RLS와 `CHECK` 제약으로 막는다.
+단, Supabase는 publishable 키로 접근할 수 있는 REST API를 자동으로 공개한다. 이 API는 앱이 쓰지 않더라도 **공격 경로로 간주**하고, RLS와 `CHECK` 제약으로 막는다.
 
 ## 8. 마일스톤별 구현 범위
 
