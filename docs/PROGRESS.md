@@ -20,7 +20,9 @@
 
 ### 다음 작업에 넘기는 메모
 
-- T-020: DATA_MODEL §3의 bookmarks 권한 회수도 일부만 회수하는 방식이다. profiles처럼 `revoke all` 후 필요한 권한만 다시 준다 (T-010 리뷰: 남은 TRUNCATE는 RLS를 무시함)
+- T-023: 추가 Server Action은 제목·태그를 앞뒤 공백을 지운(태그는 `normalizeTags`) 값으로 저장하고, `user_id`·`created_at`은 보내지 않는다(insert 권한이 `url, title, tags` 컬럼뿐이라 보내면 42501) (T-020 리뷰)
+- T-023: 검색어 `q`에 길이 상한을 둔다(예: 100자). 검색어 앞뒤 공백은 앱에서 지워서 넘긴다(DB의 `btrim`은 스페이스만 지움) (T-020 리뷰)
+- T-033: 배포 런타임(Vercel)의 Node가 `URL.parse`를 지원하는지(22 이상), 배포 DB에서 `\s` 공백 판정이 로컬과 같은지 확인한다 (T-020)
 - T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
 - T-014: `/pending`, `/denied` 화면(UI_DESIGN §4.2, §4.3)에 [로그아웃] 버튼을 붙인다. T-013은 로그아웃 액션이 없어 버튼을 넣지 않았다
 - T-013: `src/proxy.ts`에서 서버 클라이언트를 만들 때도 `cookieOptions: { httpOnly: true }`를 준다. 빠뜨리면 세션 갱신 때 HttpOnly가 아닌 쿠키가 다시 써진다 (T-011 리뷰)
@@ -79,3 +81,4 @@
 | 2026-12-07 | T-014 완료 (execute.py, 1회 시도로 verify 통과). 범위 칸이 경로가 아니어서 범위 검사에 걸려 멈춤 → 사람이 변경 확인 후 범위 보정·커밋. 자동 실행은 수동 작업 T-015 앞에서 멈춤 |
 | 2026-12-07 | TASKS 재구성: 남은 14개 → 5개 (T-015, T-020 DB+검증, T-023 화면, T-030 관리자 승인, T-033). NFR-6 성능 테스트는 MVP 이후 (PRD §9) |
 | 2026-12-07 | T-015 M1 마무리: 분기 로직을 `src/lib/routing.ts`로 빼고 unit 테스트(rejected, 프로필 없음 포함), S-8 lint 규칙(admin.ts import 제한), NFR-3 비밀 값 스캔 테스트(gitleaks 대신). verify --full과 M1 추적성 통과 |
+| 2026-12-08 | T-020 완료 (execute.py, 1회 시도로 verify 통과). 리뷰 낮음 3건·참고 1건은 리뷰 보고서와 결정을 넘긴 새 `claude -p` 세션이 반영 (제목 원래 길이 200자, 공백 판정 `\s`로 통일, insert는 `url, title, tags` 컬럼만, 함수 실행 권한 anon 회수). 카탈로그로 권한 확인 |

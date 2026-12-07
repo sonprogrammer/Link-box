@@ -91,7 +91,8 @@ create table public.bookmarks (
   -- NFR-1: http/https만 허용 (앱을 거치지 않은 요청도 DB가 거부)
   constraint bookmarks_url_scheme  check (url ~* '^https?://'),
   constraint bookmarks_url_length  check (char_length(url) between 1 and 2048),
-  constraint bookmarks_title_length check (char_length(btrim(title)) between 1 and 200),
+  -- 원래 길이 200자 이하, 공백 문자(\s: 스페이스, 탭, 줄바꿈 등)가 아닌 글자가 하나 이상
+  constraint bookmarks_title_length check (char_length(title) <= 200 and title ~ '\S'),
   -- PRD §3.1: 태그 최대 10개, 각 1~30자, 정규화됨, 중복 없음
   constraint bookmarks_tags_valid  check (public.tags_are_valid(tags))
 );
@@ -112,12 +113,14 @@ as $$
     and not exists (
       select 1 from unnest(tags) as t
       where char_length(t) not between 1 and 30
-         or t <> lower(btrim(t))                                 -- 정규화된 값만
+         or t <> lower(t) or t ~ '^\s|\s$'                     -- 정규화된 값만 (소문자, 앞뒤 공백 문자 없음)
     )
     and cardinality(tags) = (select count(distinct t) from unnest(tags) as t)  -- 중복 없음
 $$;
 ```
 
+- 공백 판정은 앱(`trim()`)과 DB(정규식 `\s`)가 같게 본다. 스페이스뿐 아니라 탭, 줄바꿈도 공백이다.
+- 제목은 앱이 앞뒤 공백을 지운 값을 저장한다. DB는 원래 길이(200자 이하)와 공백만이 아닌지를 확인한다.
 - 정규화(공백 제거, 소문자 변환)는 **앱이 저장 전에 한다**. DB는 정규화되지 않은 값이 들어오면 거부만 한다. 그래야 앱 경로를 거치지 않은 요청도 규칙을 지키게 된다.
 
 **승인 여부 함수**: RLS 정책에서 쓴다.
@@ -137,6 +140,13 @@ as $$
 $$;
 ```
 
+**함수 실행 권한**: 기본으로 `public`, `anon`에게도 주어지는 EXECUTE를 회수한다. `authenticated`는 남긴다. CHECK(`tags_are_valid`)와 RLS(`is_approved`)를 평가할 때 insert하는 사용자에게 필요하다.
+
+```sql
+revoke all on function public.tags_are_valid(text[]) from public, anon;
+revoke all on function public.is_approved() from public, anon;
+```
+
 **RLS** (NFR-4, NFR-7): 본인 소유이면서 본인이 승인된 상태일 때만 읽기, 추가, 삭제. 수정 기능은 범위 밖이므로 update 정책은 두지 않는다.
 
 ```sql
@@ -154,8 +164,12 @@ create policy "bookmarks_delete_own_approved"
   on public.bookmarks for delete to authenticated
   using (user_id = (select auth.uid()) and public.is_approved());
 
-revoke update on public.bookmarks from anon, authenticated;
-revoke all on public.bookmarks from anon;
+-- Supabase가 새 테이블에 기본으로 주는 권한(TRUNCATE 등 RLS를 무시하는 것 포함)을 모두 회수하고 필요한 것만 다시 준다.
+-- anon은 아무 권한도 없다. insert는 url, title, tags 컬럼만 허용한다.
+-- id, user_id(auth.uid()), created_at은 기본값으로만 채워지고, 지정하면 42501로 거부된다.
+revoke all on public.bookmarks from anon, authenticated;
+grant select, delete on public.bookmarks to authenticated;
+grant insert (url, title, tags) on public.bookmarks to authenticated;
 ```
 
 **인덱스**
@@ -185,6 +199,8 @@ as $$
     or tags @> array[lower(btrim(q))]
   order by created_at desc
 $$;
+
+revoke all on function public.search_bookmarks(text) from public, anon;
 ```
 
 - 제목은 대소문자 구분 없는 부분 일치. 검색어의 `%`, `_`, `\`는 일반 문자로 처리한다.
