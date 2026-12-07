@@ -14,8 +14,10 @@
     - db, perf 단계와 `--e2e <파일>` 옵션은 그 테스트를 만드는 작업(T-010, T-027)에서 추가
     - gitleaks(시크릿 스캔, TEST_PLAN §1)는 아직 넣지 않음. 넣을 작업을 정해야 함 (후보: T-033 배포 전)
   - [x] 빈 상태에서 `scripts/verify.sh` 통과 (기본, `--full` 모두 통과 확인) → 사람 확인 → 커밋
-- 다음: **T-011** Supabase 클라이언트와 인증 유틸
-- 그다음: 아래 "T-010에서 관찰한 것"으로 skills/agents → `scripts/execute.py`
+- 다음: `python3 scripts/execute.py`로 자동 작업 실행 (T-011부터). 로컬 Supabase를 켜고, 작업 트리가 깨끗해야 한다
+  - 보안 리뷰가 필요한 작업은 verify 통과 뒤 `logs/T-xxx-review.md`를 쓰고 커밋 없이 멈춘다 → 사람이 확인·반영·커밋
+  - T-020은 수동 T-015(M1 마무리)에 의존하므로 자동 실행은 T-014까지 간다
+- 결정(2026-12-07): 절차가 이 규모에 비해 무거워서 skills/agents 단계는 건너뛰고 최소 execute.py로 바로 자동화한다
 
 ### 다음 작업에 넘기는 메모
 
@@ -69,3 +71,4 @@
 | 2026-12-07 | T-004 완료: CLAUDE.md 규칙, settings.json(권한, hook), guard.mjs, verify.sh, check-trace.mjs. 범위를 T-004 완료 조건으로 줄임(gitleaks, db/perf 단계는 뒤로) |
 | 2026-12-07 | T-005 완료: seed.sql(시드 사용자 5명, 관리 API 대신 SQL), tests/helpers(db, e2e 로그인 헬퍼). 서브에이전트 보안 리뷰 반영(SECURITY §5 체크리스트 3줄, 테스트는 로컬 주소에서만) |
 | 2026-12-07 | T-010 완료: profiles 마이그레이션 2개, db 테스트 7개, vitest.db.config.ts, verify.sh db 단계. 보안 리뷰 반영(권한 revoke all, 트리거 테스트 이름 축소), hook에 `--remote` 추가 |
+| 2026-12-07 | 최소 `scripts/execute.py` 작성 (작업 하나씩 새 세션, verify 재시도 3회, 범위 검사, 보안 리뷰 작업은 리뷰 보고서 후 멈춤). skills/agents 단계 생략 |
