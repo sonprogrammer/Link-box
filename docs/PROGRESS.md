@@ -25,6 +25,7 @@
 - T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
 - M2 전: 시드 사용자의 상태는 아직 모두 `pending`이다. DATA_MODEL §6의 상태로 채워야 한다
 - T-013: `src/proxy.ts`에서 서버 클라이언트를 만들 때도 `cookieOptions: { httpOnly: true }`를 준다. 빠뜨리면 세션 갱신 때 HttpOnly가 아닌 쿠키가 다시 써진다 (T-011 리뷰)
+- T-015: FR-1(로그인)과 관리자 자동 승인에는 아직 자동 테스트가 없다. M1을 끝내기 전에 추적성 검사가 FR-1을 요구한다. e2e(시드 사용자 로그인 → 화면 확인)로 채우고, 실제 구글 로그인은 SECURITY §5에서 사람이 확인한다 (T-012 리뷰)
 - T-015: `src/lib/supabase/admin.ts`를 `src/app/auth/callback/`, `src/app/admin/` 밖에서 import하지 못하게 lint 규칙(`no-restricted-imports`)을 추가한다 (S-8, ADR-0006 §3, T-011 리뷰)
 
 ### T-010에서 관찰한 것 (skill, agent, execute.py 재료)
@@ -75,3 +76,4 @@
 | 2026-12-07 | T-010 완료: profiles 마이그레이션 2개, db 테스트 7개, vitest.db.config.ts, verify.sh db 단계. 보안 리뷰 반영(권한 revoke all, 트리거 테스트 이름 축소), hook에 `--remote` 추가 |
 | 2026-12-07 | 최소 `scripts/execute.py` 작성 (작업 하나씩 새 세션, verify 재시도 3회, 범위 검사, 보안 리뷰 작업은 리뷰 보고서 후 멈춤). skills/agents 단계 생략 |
 | 2026-12-07 | T-011 완료 (execute.py 첫 실행, 1회 시도로 verify 통과). 리뷰 반영: SECURITY §5 이메일 변경 확인, ADMIN_EMAIL 빈 값 테스트 강화 |
+| 2026-12-07 | T-012 완료 (execute.py, 1회 시도로 verify 통과). 리뷰가 S-6 우회(`/.//evil.com`)를 찾음 → 테스트 추가·실패 확인 후 수정. 관리자 자동 승인 실패 로그 추가 |
