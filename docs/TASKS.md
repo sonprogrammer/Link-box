@@ -103,12 +103,12 @@
 ## M1. 로그인과 접근 제어
 
 ### T-010 profiles 테이블과 가입 트리거
-- 상태: todo
+- 상태: done
 - 실행: 수동
 - 의존: T-005
 - ID: FR-7, NFR-8, S-7, S-9
 - 보안 리뷰: 필요
-- 범위: `supabase/migrations/`, `tests/db/`
+- 범위: `supabase/migrations/`, `tests/db/`, `vitest.db.config.ts`, `scripts/verify.sh` (첫 db 테스트라 실행 설정과 verify.sh db 단계를 함께 만듦)
 - 완료 조건:
   - DATA_MODEL §2와 같은 마이그레이션 (§5 순서 1, 2)
   - db 테스트: 가입 시 `pending` 생성, 본인 행만 읽힘, 자기 `status` 변경·행 추가·삭제 불가, 트리거 함수 직접 호출 불가, anon 읽기 불가

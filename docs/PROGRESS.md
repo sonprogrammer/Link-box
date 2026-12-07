@@ -4,7 +4,7 @@
 
 ## 현재 위치
 
-- 완료: T-001, T-002, T-003, T-004, T-005 (TASKS.md 상태 참고)
+- 완료: T-001, T-002, T-003, T-004, T-005, T-010 (TASKS.md 상태 참고)
 - 완료한 작업 메모: **T-004 하네스 구성**
   - [x] `/init`으로 `CLAUDE.md` 초안 생성 (아직 다듬기 전)
   - [x] CLAUDE.md 다듬기 (아래 "CLAUDE.md에 넣을 규칙"). 커밋 규칙은 자동화와 부딪힐 수 있어 넣지 않기로 함
@@ -14,9 +14,22 @@
     - db, perf 단계와 `--e2e <파일>` 옵션은 그 테스트를 만드는 작업(T-010, T-027)에서 추가
     - gitleaks(시크릿 스캔, TEST_PLAN §1)는 아직 넣지 않음. 넣을 작업을 정해야 함 (후보: T-033 배포 전)
   - [x] 빈 상태에서 `scripts/verify.sh` 통과 (기본, `--full` 모두 통과 확인) → 사람 확인 → 커밋
-- 다음: **T-010** profiles 테이블과 가입 트리거 (첫 개발 작업, 수동)
-- T-010에서 할 것: db 테스트 실행 방법(vitest 설정)을 정하고 verify.sh에 db 단계 추가 (T-005 범위 밖이라 옮김)
-- 그다음: T-010을 하며 반복 절차 관찰 → skills/agents → `scripts/execute.py`
+- 다음: **T-011** Supabase 클라이언트와 인증 유틸
+- 그다음: 아래 "T-010에서 관찰한 것"으로 skills/agents → `scripts/execute.py`
+
+### 다음 작업에 넘기는 메모
+
+- T-020: DATA_MODEL §3의 bookmarks 권한 회수도 일부만 회수하는 방식이다. profiles처럼 `revoke all` 후 필요한 권한만 다시 준다 (T-010 리뷰: 남은 TRUNCATE는 RLS를 무시함)
+- T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
+- M2 전: 시드 사용자의 상태는 아직 모두 `pending`이다. DATA_MODEL §6의 상태로 채워야 한다
+
+### T-010에서 관찰한 것 (skill, agent, execute.py 재료)
+
+- 반복 절차: 완료 조건 확인 → 범위 밖 파일이 필요하면 먼저 질문 → db 테스트 먼저 작성 → 실패 이유 확인(연결 실패가 아니라 테이블 없음) → `npx supabase migration new` → DATA_MODEL SQL 작성 → `db reset` → 통과 → `verify.sh` → advisors → 서브에이전트 보안 리뷰 → 반영 → 커밋
+- `db reset` 직후 곧바로 테스트하면 서비스가 덜 떠서 실패한다. `db reset`도 storage 준비 확인 시간 초과로 exit 1을 낼 때가 있다(마이그레이션과 시드는 적용됨). 자동화에는 "준비될 때까지 대기"가 필요하다
+- Docker가 멈추면 남은 컨테이너 이름 충돌로 `supabase start`가 실패한다. `npx supabase stop` 후 다시 시작하면 된다
+- API로 증명할 수 없는 보호 장치가 있다(트리거 함수의 실행 권한). 테스트 이름이 증명하는 것보다 많이 주장하지 않게 하고, 나머지는 리뷰에서 카탈로그로 확인한다
+- 실행 구조 합의: TASKS.md는 하나로 두고, execute.py가 작업 하나씩 새 세션에 넘긴다. 완료 판정(verify.sh)과 상태 변경은 스크립트가 한다. 구현 세션과 리뷰 세션은 나눈다
 
 ## 작업 방식 (이 프로젝트에서 합의한 것)
 
@@ -55,3 +68,4 @@
 | 2026-12-07 | PRD, ARCH, ADR-0001~0007, DATA_MODEL, SECURITY, UI_DESIGN, TEST_PLAN, TASKS 작성. 설계 리뷰(서브에이전트) 반영. T-001~003 완료. T-004 시작(CLAUDE.md 초안) |
 | 2026-12-07 | T-004 완료: CLAUDE.md 규칙, settings.json(권한, hook), guard.mjs, verify.sh, check-trace.mjs. 범위를 T-004 완료 조건으로 줄임(gitleaks, db/perf 단계는 뒤로) |
 | 2026-12-07 | T-005 완료: seed.sql(시드 사용자 5명, 관리 API 대신 SQL), tests/helpers(db, e2e 로그인 헬퍼). 서브에이전트 보안 리뷰 반영(SECURITY §5 체크리스트 3줄, 테스트는 로컬 주소에서만) |
+| 2026-12-07 | T-010 완료: profiles 마이그레이션 2개, db 테스트 7개, vitest.db.config.ts, verify.sh db 단계. 보안 리뷰 반영(권한 revoke all, 트리거 테스트 이름 축소), hook에 `--remote` 추가 |

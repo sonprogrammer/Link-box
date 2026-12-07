@@ -36,7 +36,7 @@ if (tool === "Bash") {
   if (PUBLIC_SECRET.test(cmd)) {
     block("S-15: 비밀 값에 NEXT_PUBLIC_ 을 붙이지 않는다.");
   }
-  if (/supabase\s+(link|db\s+push|functions\s+deploy|secrets\s+set)\b|--linked\b|--project-ref\b|--db-url\b/.test(cmd)) {
+  if (/supabase\s+(link|db\s+push|functions\s+deploy|secrets\s+set)\b|--linked\b|--remote\b|--project-ref\b|--db-url\b/.test(cmd)) {
     block("S-18: 원격 Supabase를 바꾸는 명령은 실행하지 않는다. 로컬(npx supabase start)에서만 작업한다.");
   }
   if (/supabase\s+(start|status)\b/.test(cmd) && !/>/.test(cmd)) {

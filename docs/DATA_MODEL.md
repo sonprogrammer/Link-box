@@ -45,8 +45,9 @@ create policy "profiles_select_own"
   using (id = (select auth.uid()));
 
 -- 정책이 없으면 RLS가 막지만, 테이블 권한에서도 한 번 더 막는다.
-revoke insert, update, delete on public.profiles from anon, authenticated;
-revoke select on public.profiles from anon;
+-- Supabase가 새 테이블에 기본으로 주는 권한(TRUNCATE 등 RLS를 무시하는 것 포함)을 모두 회수하고, 읽기만 다시 준다. (T-010 리뷰)
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
 ```
 
 - `status` 변경은 service role(RLS 우회)을 쓰는 서버 코드에서만 한다. 허용되는 전이는 [ADR-0006 §5](adr/0006-access-control-hardening.md)의 표를 따르고, 서버 코드가 검사한다.

@@ -24,6 +24,7 @@ npm run test:e2e            # Playwright (Chromium), dev 서버를 자동 실행
 npx vitest run tests/unit/<파일>        # unit 테스트 하나
 npx vitest run -t "<이름 일부>"          # 이름으로 골라 실행
 npx playwright test tests/e2e/<파일>    # e2e 하나
+npx vitest run --config vitest.db.config.ts [tests/db/<파일>]   # db 테스트 (로컬 Supabase 필요)
 
 npx supabase start          # 로컬 Supabase (Docker 필요)
 npx supabase db reset       # 마이그레이션 + seed 다시 적용
