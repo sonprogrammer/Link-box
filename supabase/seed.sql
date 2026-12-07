@@ -7,7 +7,7 @@
 --   S-2의 "구글 로그인"은 app_metadata.provider로만 판별한다.
 -- - 비밀번호는 모두 tests/helpers/seed.ts의 SEED_PASSWORD 와 같다.
 -- - admin의 이메일은 .env.local의 ADMIN_EMAIL(admin@example.com)과 같아야 한다.
--- - 상태(approved, pending, revoked)는 profiles 테이블이 생기는 T-010 이후에 채운다.
+-- - 상태(DATA_MODEL §6)는 파일 끝에서 채운다. profiles 행은 가입 트리거가 pending으로 만든다.
 --
 -- auth.users에 직접 넣는 것은 공식 관리 API가 아니라 Supabase Auth 내부 테이블에 의존한다.
 -- CLI 버전을 올린 뒤 로그인이 안 되면 이 파일부터 의심한다.
@@ -38,3 +38,9 @@ users as (
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 select id::text, id, jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), 'email', now(), now(), now()
 from users;
+
+-- 상태 (DATA_MODEL §6): admin, alice, bob은 approved, carol은 pending, dave는 revoked
+update public.profiles set status = 'approved'
+where id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b0');
+update public.profiles set status = 'revoked'
+where id = '00000000-0000-0000-0000-0000000000d0';
