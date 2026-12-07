@@ -77,7 +77,7 @@
 
 ## 8. 미결 사항 (설계 단계에서 결정)
 
-- ~~배포 대상과 DB~~ → 결정함: Vercel + Supabase (ADR로 기록 예정)
-- 승인 상태를 어디에, 어떻게 저장하는가
-- 사용자 간 데이터 격리 방식 (Supabase RLS 예정)
-- 세션 방식
+- ~~배포 대상과 DB~~ → 결정함: [ADR-0002](adr/0002-use-vercel-and-supabase.md)
+- ~~승인 상태 저장 방식~~ → 결정함: [ADR-0003](adr/0003-access-control.md)
+- ~~사용자 간 데이터 격리 방식~~ → 결정함: [ADR-0003](adr/0003-access-control.md)
+- ~~세션 방식~~ → 결정함: [ADR-0003](adr/0003-access-control.md)
