@@ -17,10 +17,9 @@
 
 ### 남은 참고 사항 (MVP 이후)
 
+- 다음 할 일은 TASKS.md의 **M4 (T-040~T-043)**에 있다. GitHub 이슈에도 같은 내용으로 등록했다
 - `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
-- db 테스트가 만든 사용자(`t010-*`, `t020-*` 등)를 지우지 않아 로컬 DB에 쌓인다. 로컬 전용이라 `db reset`으로 비운다
 - 머신 부하가 높으면 e2e 전체 실행이 시간 초과로 불안정하다. `--workers=1`로 다시 돌리면 통과한다
-- NFR-6(성능)은 MVP 이후 (PRD §9)
 
 ### T-010에서 관찰한 것 (skill, agent, execute.py 재료)
 
@@ -84,3 +83,4 @@
 | 2026-12-08 | 배포(Vercel `link-box-one.vercel.app`, 클라우드 Supabase). 사고 2건: ① `NEXT_PUBLIC_SUPABASE_URL`에 `/rest/v1`이 붙어 로그인 실패, Supabase URL Configuration 누락으로 localhost로 리다이렉트 ② 클라우드는 기본 권한을 자동으로 주지 않아 `service_role`의 profiles 권한, `authenticated`의 함수 실행 권한이 없어 42501 (SQL Editor에서 grant로 해결). 마이그레이션 `20261208063345_grants_match_cloud`로 저장소에 기록하고 로컬도 같은 권한만 갖게 함. `tests/db/grants.test.ts` (grant를 빼면 실패함을 확인). 운영 DB의 마이그레이션은 CLI가 아니라 SQL Editor로 적용해서 마이그레이션 기록이 없다 |
 | 2026-12-08 | 권한 마이그레이션 검증: lint·typecheck·unit 122·db 68 통과. e2e는 머신 부하(load 16, 8코어)로 매번 다른 2건이 시간 초과 → 실패한 3개 파일을 `--workers=1`로 다시 돌려 21개 통과. 권한 오류(42501)는 없었음 |
 | 2026-12-08 | T-033 완료: 배포 후 SECURITY §5 체크리스트를 사람이 모두 확인. MVP 완료. PROGRESS의 현재 위치를 MVP 완료 기준으로 정리 |
+| 2026-12-08 | MVP 이후 할 일을 TASKS.md M4(T-040 체크리스트 보강, T-041 db 테스트 사용자 정리, T-042 execute.py 리뷰 반영 단계, T-043 성능 테스트)로 옮기고 GitHub 이슈로도 등록 |

@@ -239,3 +239,58 @@
   - `scripts/verify.sh --full` 통과, 전체 추적성 검사 통과
   - 사람이 로컬에서 화면 흐름 전체 확인 (옛 T-028 포함)
   - Vercel 배포, SECURITY §5 배포 체크리스트 전부 확인
+
+## M4. MVP 이후
+
+MVP를 끝내고 남은 일 (2026-12-08). PRD §6 마일스톤 표에는 없다. GitHub 이슈와 같은 내용이다.
+
+### T-040 배포 체크리스트 보강
+- 상태: todo
+- 실행: 자동
+- 의존: -
+- ID: -
+- 보안 리뷰: -
+- 범위: `docs/SECURITY.md`
+- 완료 조건:
+  - SECURITY §5에 T-033 배포에서 실제로 겪은 실수를 확인 항목으로 추가한다
+    - Vercel `NEXT_PUBLIC_SUPABASE_URL`이 `https://<ref>.supabase.co`뿐이고 `/rest/v1`이나 끝의 `/`가 붙지 않음
+    - Supabase Authentication → URL Configuration의 Site URL과 Redirect URLs(`https://<도메인>/auth/callback`)에 배포 도메인이 있음
+    - 마이그레이션을 적용한 뒤 `service_role`과 `authenticated` 권한이 DATA_MODEL §5와 같음 (클라우드는 권한을 자동으로 주지 않음)
+    - 환경 변수를 바꾸면 Vercel에서 다시 배포함 (`NEXT_PUBLIC_` 값은 빌드할 때 들어감)
+
+### T-041 db 테스트가 만든 사용자 정리
+- 상태: todo
+- 실행: 자동
+- 의존: -
+- ID: -
+- 보안 리뷰: -
+- 범위: `tests/db/`, `tests/helpers/`
+- 완료 조건:
+  - db 테스트가 만든 auth 사용자(`t010-*`, `t020-*`, rejected 테스트 사용자 등)를 테스트가 끝날 때 지운다 (`afterAll`, secret 키의 admin API)
+  - db 테스트를 두 번 연달아 돌린 뒤 시드 사용자 5명 말고 남은 사용자가 없음을 확인한다 (요약에 적는다)
+  - 기존 테스트의 단언은 바꾸지 않는다
+
+### T-042 execute.py에 리뷰 반영 단계 추가
+- 상태: todo
+- 실행: 수동
+- 의존: -
+- ID: -
+- 보안 리뷰: -
+- 범위: `scripts/execute.py`, `docs/PROGRESS.md`
+- 완료 조건:
+  - 리뷰 후 멈춘 작업에 대해, 사람이 적은 결정 파일(예: `logs/T-xxx-decision.md`)과 리뷰 보고서를 새 `claude -p` 세션에 넘겨 반영하는 실행 방법을 만든다 (T-020, T-023, T-030에서 손으로 한 절차)
+  - 반영 뒤 `verify.sh`와 바뀐 e2e로 다시 판정하고, 범위는 결정 파일에 적힌 파일까지 허용한다
+  - 세션 실패(사용 한도 등) 감지는 기존 `claude()`를 그대로 쓴다
+
+### T-043 성능 테스트 (NFR-6)
+- 상태: todo
+- 실행: 수동
+- 의존: -
+- ID: NFR-6
+- 보안 리뷰: -
+- 범위: `tests/perf/`, `scripts/verify.sh`, `docs/TEST_PLAN.md`
+- 완료 조건:
+  - PRD NFR-6의 기준(북마크 수와 응답 시간)을 TEST_PLAN에 구체적인 측정 방법으로 적는다
+  - 로컬 Supabase에 기준 수만큼 북마크를 넣고 목록·검색 응답 시간을 재는 테스트를 만든다. 이름은 `[NFR-6]`으로 시작한다
+  - 필요하면 인덱스나 RLS 정책의 `(select ...)` 최적화를 마이그레이션으로 추가한다 (T-020 리뷰 참고)
+
