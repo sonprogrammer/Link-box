@@ -7,7 +7,7 @@
 작업 하나의 흐름:
   1. 상태 todo, 실행 자동, 의존이 모두 done인 첫 작업을 고른다
   2. 그 작업 블록을 새 claude 세션(구현)에 넘긴다
-  3. 스크립트가 직접 scripts/verify.sh 로 판정한다. 실패하면 로그를 붙여 재시도 (최대 MAX_ATTEMPTS)
+  3. 스크립트가 직접 scripts/verify.sh 와 바뀐 e2e 파일로 판정한다. 실패하면 로그를 붙여 재시도 (최대 MAX_ATTEMPTS)
   4. 바뀐 파일이 작업의 "범위" 밖이면 멈춘다
   5. "보안 리뷰: 필요"면 읽기 전용 세션(리뷰)이 logs/ 에 보고서를 쓰고, 커밋하지 않고 멈춘다 (사람 확인)
   6. 아니면 TASKS.md 상태를 done으로 바꾸고 커밋한다
@@ -76,7 +76,25 @@ def claude(prompt, log, read_only=False):
     mode = "plan" if read_only else "bypassPermissions"  # deny 규칙과 hooks(S-17, S-18)는 이 모드에서도 적용된다
     r = run(["claude", "-p", prompt, "--permission-mode", mode])
     log.write_text(r.stdout + r.stderr)
+    # 세션 자체가 실패하면(사용 한도 등) 결과를 판정하지 않고 멈춘다. T-023에서 한도에 걸린 세션이 "통과"로 넘어간 적이 있다.
+    if r.returncode != 0 or not r.stdout.strip() or re.search(r"hit your .*limit|usage limit", r.stdout, re.I):
+        stop(f"claude 세션이 실패했다 (exit {r.returncode}). {log.relative_to(ROOT)} 를 본다. 변경은 작업 트리에 남겨 둔다.")
     return r.stdout
+
+
+def judge():
+    """verify.sh + 이번에 바뀐 e2e 파일. 기본 verify.sh는 e2e를 돌리지 않아서 화면 작업을 판정하지 못한다."""
+    verify = run(["scripts/verify.sh"])
+    log = verify.stdout + verify.stderr
+    if verify.returncode != 0:
+        return False, log
+    specs = [f for f in changed_files() if f.startswith("tests/e2e/") and f.endswith(".spec.ts")]
+    if specs:
+        e2e = run(["npx", "playwright", "test", *specs])
+        log += f"\n== e2e (바뀐 파일): {' '.join(specs)}\n" + e2e.stdout + e2e.stderr
+        if e2e.returncode != 0:
+            return False, log
+    return True, log
 
 
 IMPLEMENT = """docs/TASKS.md의 작업 {id} 하나만 수행한다. 작업 정의:
@@ -92,7 +110,7 @@ IMPLEMENT = """docs/TASKS.md의 작업 {id} 하나만 수행한다. 작업 정�
 
 RETRY = """
 
-이전 시도 뒤 scripts/verify.sh가 실패했다. 이어서 고친다. 테스트를 느슨하게 고쳐 통과시키지 않는다. 출력 끝부분:
+이전 시도 뒤 scripts/verify.sh 또는 바뀐 e2e 테스트가 실패했다. 이어서 고친다. 테스트를 느슨하게 고쳐 통과시키지 않는다. 출력 끝부분:
 
 {log}
 """
@@ -130,11 +148,11 @@ def execute_one():
     for attempt in range(1, MAX_ATTEMPTS + 1):
         print(f"[execute] 구현 세션 {attempt}/{MAX_ATTEMPTS}")
         claude(prompt, LOGS / f"{tid}-attempt{attempt}.log")
-        verify = run(["scripts/verify.sh"])
-        (LOGS / f"{tid}-verify{attempt}.log").write_text(verify.stdout + verify.stderr)
-        if verify.returncode == 0:
+        ok, log = judge()
+        (LOGS / f"{tid}-verify{attempt}.log").write_text(log)
+        if ok:
             break
-        tail = "\n".join((verify.stdout + verify.stderr).splitlines()[-80:])
+        tail = "\n".join(log.splitlines()[-80:])
         prompt = base + RETRY.format(log=tail)
     else:
         stop(f"{tid}: verify.sh가 {MAX_ATTEMPTS}번 실패했다. 변경은 작업 트리에 남겨 둔다. logs/{tid}-* 를 본다.")
