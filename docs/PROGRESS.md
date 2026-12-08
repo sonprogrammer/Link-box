@@ -20,8 +20,6 @@
 
 ### 다음 작업에 넘기는 메모
 
-- T-023: 추가 Server Action은 제목·태그를 앞뒤 공백을 지운(태그는 `normalizeTags`) 값으로 저장하고, `user_id`·`created_at`은 보내지 않는다(insert 권한이 `url, title, tags` 컬럼뿐이라 보내면 42501) (T-020 리뷰)
-- T-023: 검색어 `q`에 길이 상한을 둔다(예: 100자). 검색어 앞뒤 공백은 앱에서 지워서 넘긴다(DB의 `btrim`은 스페이스만 지움) (T-020 리뷰)
 - T-033: 배포 런타임(Vercel)의 Node가 `URL.parse`를 지원하는지(22 이상), 배포 DB에서 `\s` 공백 판정이 로컬과 같은지 확인한다 (T-020)
 - T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
 - T-014: `/pending`, `/denied` 화면(UI_DESIGN §4.2, §4.3)에 [로그아웃] 버튼을 붙인다. T-013은 로그아웃 액션이 없어 버튼을 넣지 않았다
@@ -83,3 +81,4 @@
 | 2026-12-07 | T-015 M1 마무리: 분기 로직을 `src/lib/routing.ts`로 빼고 unit 테스트(rejected, 프로필 없음 포함), S-8 lint 규칙(admin.ts import 제한), NFR-3 비밀 값 스캔 테스트(gitleaks 대신). verify --full과 M1 추적성 통과 |
 | 2026-12-08 | T-020 완료 (execute.py, 1회 시도로 verify 통과). 리뷰 낮음 3건·참고 1건은 리뷰 보고서와 결정을 넘긴 새 `claude -p` 세션이 반영 (제목 원래 길이 200자, 공백 판정 `\s`로 통일, insert는 `url, title, tags` 컬럼만, 함수 실행 권한 anon 회수). 카탈로그로 권한 확인 |
 | 2026-12-08 | T-023 첫 실행은 구현·리뷰 세션이 모두 사용 한도에 걸려 빈 결과였는데, verify.sh(e2e 제외)가 통과해 "리뷰 후 멈춤"으로 보임. execute.py 수정: 세션 실패(종료 코드, 빈 출력, 한도 메시지) 감지, 바뀐 e2e 파일도 판정에 포함 |
+| 2026-12-08 | T-023 완료 (execute.py 재실행, 1회 시도로 verify와 바뀐 e2e 통과). 리뷰 반영(새 세션): S-4는 Server Action unit 테스트(mock, 확인을 지우면 실패함을 확인)로 증명, e2e는 [NFR-4]로 이름 축소 + DB로 carol 행 0개 확인, 삭제 직접 호출 e2e, layout title/lang. e2e 전체 22개 통과 |
