@@ -12,7 +12,7 @@
   - [x] hooks (아래 "hook 후보") → `.claude/hooks/guard.mjs`. 키 출력 명령은 출력을 파일로 보내지 않으면 차단
   - [x] `scripts/verify.sh` (`--full` 포함), `scripts/check-trace.mjs` (TEST_PLAN §2, §6). T-004 완료 조건만 구현하기로 함:
     - db, perf 단계와 `--e2e <파일>` 옵션은 그 테스트를 만드는 작업(T-010, T-027)에서 추가
-    - gitleaks(시크릿 스캔, TEST_PLAN §1)는 아직 넣지 않음. 넣을 작업을 정해야 함 (후보: T-033 배포 전)
+    - gitleaks(시크릿 스캔, TEST_PLAN §1)는 MVP에서 넣지 않기로 함 (2026-12-08). 시크릿 검사는 `tests/unit/secrets.test.ts`가 맡는다
   - [x] 빈 상태에서 `scripts/verify.sh` 통과 (기본, `--full` 모두 통과 확인) → 사람 확인 → 커밋
 - 다음: `python3 scripts/execute.py`로 자동 작업 실행 (T-011부터). 로컬 Supabase를 켜고, 작업 트리가 깨끗해야 한다
   - 보안 리뷰가 필요한 작업은 verify 통과 뒤 `logs/T-xxx-review.md`를 쓰고 커밋 없이 멈춘다 → 사람이 확인·반영·커밋
@@ -84,3 +84,4 @@
 | 2026-12-08 | T-023 첫 실행은 구현·리뷰 세션이 모두 사용 한도에 걸려 빈 결과였는데, verify.sh(e2e 제외)가 통과해 "리뷰 후 멈춤"으로 보임. execute.py 수정: 세션 실패(종료 코드, 빈 출력, 한도 메시지) 감지, 바뀐 e2e 파일도 판정에 포함 |
 | 2026-12-08 | T-023 완료 (execute.py 재실행, 1회 시도로 verify와 바뀐 e2e 통과). 리뷰 반영(새 세션): S-4는 Server Action unit 테스트(mock, 확인을 지우면 실패함을 확인)로 증명, e2e는 [NFR-4]로 이름 축소 + DB로 carol 행 0개 확인, 삭제 직접 호출 e2e, layout title/lang. e2e 전체 22개 통과 |
 | 2026-12-08 | T-030 완료 (execute.py, 1회 시도로 verify와 바뀐 e2e 통과). 리뷰 반영(새 세션): 관리자 액션도 본인 approved 확인(S-4 unit, 지우면 실패 확인), e2e 이름 [S-3]로 정리, alice의 /admin 응답에 다른 사용자 이메일 없음 e2e. e2e 전체 30개 통과 |
+| 2026-12-08 | T-033 1단계(로컬 마무리): db reset 후 `verify.sh --full` 통과 (unit 122, db 65, e2e 30). 전체 추적성(M0~M3, ID 23개)은 T-033을 임시로 done으로 바꿔 돌려 통과 확인. gitleaks는 넣지 않기로 함 |
