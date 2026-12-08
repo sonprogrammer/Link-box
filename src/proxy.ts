@@ -15,7 +15,8 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       // 빠뜨리면 세션 갱신 때 HttpOnly가 아닌 쿠키가 다시 써진다 (NFR-5, T-011 리뷰).
-      cookieOptions: { httpOnly: true },
+      // secure는 라이브러리 기본값에 없다. 배포(production)에서만 켠다 (NFR-5).
+      cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === "production" },
       cookies: {
         getAll() {
           return request.cookies.getAll();

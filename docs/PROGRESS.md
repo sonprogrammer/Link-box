@@ -85,3 +85,4 @@
 | 2026-12-08 | T-023 완료 (execute.py 재실행, 1회 시도로 verify와 바뀐 e2e 통과). 리뷰 반영(새 세션): S-4는 Server Action unit 테스트(mock, 확인을 지우면 실패함을 확인)로 증명, e2e는 [NFR-4]로 이름 축소 + DB로 carol 행 0개 확인, 삭제 직접 호출 e2e, layout title/lang. e2e 전체 22개 통과 |
 | 2026-12-08 | T-030 완료 (execute.py, 1회 시도로 verify와 바뀐 e2e 통과). 리뷰 반영(새 세션): 관리자 액션도 본인 approved 확인(S-4 unit, 지우면 실패 확인), e2e 이름 [S-3]로 정리, alice의 /admin 응답에 다른 사용자 이메일 없음 e2e. e2e 전체 30개 통과 |
 | 2026-12-08 | T-033 1단계(로컬 마무리): db reset 후 `verify.sh --full` 통과 (unit 122, db 65, e2e 30). 전체 추적성(M0~M3, ID 23개)은 T-033을 임시로 done으로 바꿔 돌려 통과 확인. gitleaks는 넣지 않기로 함 |
+| 2026-12-08 | 배포 전 수정: 세션 쿠키에 `secure`가 없었음(`@supabase/ssr` 기본값에 없음). proxy와 server 클라이언트에 `secure: NODE_ENV === "production"` 추가. `verify.sh --full` 통과. Secure 속성은 배포 후 수동 확인 (NFR-5) |
