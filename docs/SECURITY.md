@@ -64,7 +64,7 @@
 
 | ID | 규칙 | 막는 위협 | 검증 |
 |---|---|---|---|
-| S-14 | 비밀 값은 환경 변수로만 주입한다. 로컬은 `.env.local`(git 제외), 배포는 Vercel 환경 변수. 저장소에는 값이 빈 `.env.example`만 둔다. | 유출 | gitleaks |
+| S-14 | 비밀 값은 환경 변수로만 주입한다. 로컬은 `.env.local`(git 제외), 배포는 Vercel 환경 변수. 저장소에는 값이 빈 `.env.example`만 둔다. | 유출 | `tests/unit/secrets.test.ts` (MVP에서 gitleaks 대신) |
 | S-15 | 비밀 값(`SUPABASE_SECRET_KEY`, `ADMIN_EMAIL`)에는 `NEXT_PUBLIC_` 접두사를 붙이지 않는다. 붙이면 브라우저 번들에 들어간다. | 유출 | lint 규칙 또는 hook |
 | S-16 | 비밀 값과 세션 토큰을 로그나 에러 메시지에 출력하지 않는다. | 유출 | 코드 리뷰 |
 
