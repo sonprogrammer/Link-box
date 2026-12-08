@@ -4,28 +4,23 @@
 
 ## 현재 위치
 
-- 완료: T-001, T-002, T-003, T-004, T-005, T-010 (TASKS.md 상태 참고)
-- 완료한 작업 메모: **T-004 하네스 구성**
-  - [x] `/init`으로 `CLAUDE.md` 초안 생성 (아직 다듬기 전)
-  - [x] CLAUDE.md 다듬기 (아래 "CLAUDE.md에 넣을 규칙"). 커밋 규칙은 자동화와 부딪힐 수 있어 넣지 않기로 함
-  - [x] `.claude/settings.json`: 권한과 hooks 등록 (supabase MCP의 원격 변경 도구 deny 포함)
-  - [x] hooks (아래 "hook 후보") → `.claude/hooks/guard.mjs`. 키 출력 명령은 출력을 파일로 보내지 않으면 차단
-  - [x] `scripts/verify.sh` (`--full` 포함), `scripts/check-trace.mjs` (TEST_PLAN §2, §6). T-004 완료 조건만 구현하기로 함:
-    - db, perf 단계와 `--e2e <파일>` 옵션은 그 테스트를 만드는 작업(T-010, T-027)에서 추가
-    - gitleaks(시크릿 스캔, TEST_PLAN §1)는 MVP에서 넣지 않기로 함 (2026-12-08). 시크릿 검사는 `tests/unit/secrets.test.ts`가 맡는다
-  - [x] 빈 상태에서 `scripts/verify.sh` 통과 (기본, `--full` 모두 통과 확인) → 사람 확인 → 커밋
-- 다음: `python3 scripts/execute.py`로 자동 작업 실행 (T-011부터). 로컬 Supabase를 켜고, 작업 트리가 깨끗해야 한다
-  - 보안 리뷰가 필요한 작업은 verify 통과 뒤 `logs/T-xxx-review.md`를 쓰고 커밋 없이 멈춘다 → 사람이 확인·반영·커밋
-- 결정(2026-12-07): 절차가 이 규모에 비해 무거워서 skills/agents 단계는 건너뛰고 최소 execute.py로 바로 자동화한다
+- **MVP 완료 (2026-12-08).** T-001~T-033 모두 done. M0~M3 추적성 통과 (요구사항 ID 23개 모두 테스트 있음)
+- 배포: Vercel `https://link-box-one.vercel.app`, 클라우드 Supabase (프로젝트 ref `twmdlknpiqjcnzmpyxkh`), 저장소 `github.com/sonprogrammer/Link-box`
+- SECURITY §5 배포 체크리스트를 사람이 모두 확인함 (관리자 자동 승인, 승인·회수 흐름, 쿠키 HttpOnly/Secure/SameSite, Security Advisor, `@example.com` 사용자 없음)
+- 자동화: `python3 scripts/execute.py`가 다음 todo/자동 작업 하나를 새 `claude -p` 세션에 넘긴다. 보안 리뷰 작업은 리뷰를 쓰고 멈춘다 → 사람이 결정 → 반영은 리뷰 보고서와 결정을 넘긴 새 세션이 한다(T-020, T-023, T-030에서 사용, execute.py에는 아직 없음)
 
-### 다음 작업에 넘기는 메모
+### 운영 DB에 스키마를 바꿀 때
 
-- T-033: db 테스트가 만든 사용자(`t010-*`, `t020-*` 등)를 지우지 않아 로컬 DB에 쌓인다. 관리자 화면 빈 상태 e2e가 이 때문에 unit으로만 확인됨. 로컬 전용이라 `db reset`으로 비운다 (T-030)
-- T-033: 배포 런타임(Vercel)의 Node가 `URL.parse`를 지원하는지(22 이상), 배포 DB에서 `\s` 공백 판정이 로컬과 같은지 확인한다 (T-020)
-- T-03x: `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
-- T-014: `/pending`, `/denied` 화면(UI_DESIGN §4.2, §4.3)에 [로그아웃] 버튼을 붙인다. T-013은 로그아웃 액션이 없어 버튼을 넣지 않았다
-- T-013: `src/proxy.ts`에서 서버 클라이언트를 만들 때도 `cookieOptions: { httpOnly: true }`를 준다. 빠뜨리면 세션 갱신 때 HttpOnly가 아닌 쿠키가 다시 써진다 (T-011 리뷰)
-- T-033: 관리자 자동 승인(로그인 콜백)은 자동 테스트가 없다. 배포 후 실제 구글 로그인으로 확인한다 (T-012 리뷰)
+- 운영 DB는 CLI(`db push`)가 아니라 **SQL Editor로** 마이그레이션을 적용했다. 그래서 Supabase에 마이그레이션 기록이 없고, 나중에 `db push`를 쓰면 이미 적용한 파일을 다시 실행하려 한다. 새 마이그레이션은 그 파일의 SQL만 SQL Editor에서 실행한다 (S-18: 에이전트는 원격을 바꾸지 않는다)
+- 클라우드는 새 테이블·함수에 역할별 권한을 자동으로 주지 않는다. 앱이 쓰는 권한은 마이그레이션에 명시적으로 `grant`한다 (DATA_MODEL §5, `tests/db/grants.test.ts`)
+- `seed.sql`은 운영에 넣지 않는다 (테스트 사용자 비밀번호가 저장소에 공개되어 있음)
+
+### 남은 참고 사항 (MVP 이후)
+
+- `profiles.email`은 사용자가 이메일을 바꿔도 갱신되지 않는다. 권한 판단에 쓰지 않는다
+- db 테스트가 만든 사용자(`t010-*`, `t020-*` 등)를 지우지 않아 로컬 DB에 쌓인다. 로컬 전용이라 `db reset`으로 비운다
+- 머신 부하가 높으면 e2e 전체 실행이 시간 초과로 불안정하다. `--workers=1`로 다시 돌리면 통과한다
+- NFR-6(성능)은 MVP 이후 (PRD §9)
 
 ### T-010에서 관찰한 것 (skill, agent, execute.py 재료)
 
@@ -63,7 +58,7 @@
 
 - Docker Desktop을 켜야 로컬 Supabase가 동작한다. `~/.zshrc`에 Docker CLI 경로를 추가함 (새 터미널부터 적용). 그 전 셸에서는 `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"` 필요.
 - `.env.local`은 `npx supabase status -o json` 결과로 생성 (값을 화면에 출력하지 않음). `ADMIN_EMAIL=admin@example.com` (로컬 테스트용).
-- 클라우드 Supabase 프로젝트는 아직 없다. 배포(T-033) 때 만든다.
+- 클라우드 Supabase 프로젝트는 T-033에서 만들었다. 운영 키와 `ADMIN_EMAIL`은 Vercel 환경 변수에만 있다.
 
 ## 로그
 
@@ -88,3 +83,4 @@
 | 2026-12-08 | 배포 전 수정: 세션 쿠키에 `secure`가 없었음(`@supabase/ssr` 기본값에 없음). proxy와 server 클라이언트에 `secure: NODE_ENV === "production"` 추가. `verify.sh --full` 통과. Secure 속성은 배포 후 수동 확인 (NFR-5) |
 | 2026-12-08 | 배포(Vercel `link-box-one.vercel.app`, 클라우드 Supabase). 사고 2건: ① `NEXT_PUBLIC_SUPABASE_URL`에 `/rest/v1`이 붙어 로그인 실패, Supabase URL Configuration 누락으로 localhost로 리다이렉트 ② 클라우드는 기본 권한을 자동으로 주지 않아 `service_role`의 profiles 권한, `authenticated`의 함수 실행 권한이 없어 42501 (SQL Editor에서 grant로 해결). 마이그레이션 `20261208063345_grants_match_cloud`로 저장소에 기록하고 로컬도 같은 권한만 갖게 함. `tests/db/grants.test.ts` (grant를 빼면 실패함을 확인). 운영 DB의 마이그레이션은 CLI가 아니라 SQL Editor로 적용해서 마이그레이션 기록이 없다 |
 | 2026-12-08 | 권한 마이그레이션 검증: lint·typecheck·unit 122·db 68 통과. e2e는 머신 부하(load 16, 8코어)로 매번 다른 2건이 시간 초과 → 실패한 3개 파일을 `--workers=1`로 다시 돌려 21개 통과. 권한 오류(42501)는 없었음 |
+| 2026-12-08 | T-033 완료: 배포 후 SECURITY §5 체크리스트를 사람이 모두 확인. MVP 완료. PROGRESS의 현재 위치를 MVP 완료 기준으로 정리 |
