@@ -218,6 +218,9 @@ revoke all on function public.search_bookmarks(text) from public, anon;
 | 3 | `tags_are_valid`, `is_approved` 함수 | M2 |
 | 4 | `bookmarks` 테이블, 제약, RLS, 권한 회수, 인덱스 | M2 |
 | 5 | `search_bookmarks` 함수 | M2 |
+| 6 | 역할별 권한 명시: `service_role`은 `profiles` select·update만, `authenticated`는 세 함수 execute | 배포 (T-033) |
+
+**로컬과 클라우드의 기본 권한이 다르다.** 로컬은 새 테이블·함수에 `anon`, `authenticated`, `service_role` 권한을 자동으로 주지만, 클라우드 프로젝트는 주지 않는다(`service_role`도 `profiles`를 읽지 못했고, `public`에서 회수한 함수를 `authenticated`가 실행하지 못했다). 그래서 앱이 쓰는 권한은 마이그레이션에 **명시적으로** `grant`하고, 로컬에서 자동으로 받은 권한은 `revoke`해서 로컬 테스트가 운영과 같은 조건에서 돌게 한다. 새 테이블이나 함수를 추가할 때도 같다.
 
 ## 6. 검증 항목 (DB 테스트)
 
@@ -232,6 +235,8 @@ revoke all on function public.search_bookmarks(text) from public, anon;
 | NFR-7 | `search_bookmarks`는 본인 북마크만 돌려준다 |
 | NFR-8 | 사용자는 자기 `profiles.status`를 바꿀 수 없고, `profiles` 행을 추가·삭제할 수 없다 |
 | NFR-8 | 사용자는 `handle_new_user`를 직접 호출할 수 없다 |
+| S-8 | secret 키(`service_role`)는 `profiles`를 읽고 상태를 바꿀 수 있지만 행을 추가·삭제할 수 없다 |
+| NFR-4 | 로그인한 사용자는 `is_approved`, `tags_are_valid`, `search_bookmarks`를 실행할 수 있다 (배포에서 권한이 빠진 사고의 회귀 테스트) |
 | NFR-1 | `javascript:`, `data:`, 스킴 없는 URL은 `insert`가 거부된다 |
 | FR-3 | 태그 11개, 31자 태그, 대문자·앞뒤 공백 태그, 중복 태그는 거부된다 |
 | FR-5 | 검색어 `%`는 모든 제목이 아니라 `%`가 들어간 제목만 찾는다 |
