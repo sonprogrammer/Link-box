@@ -14,7 +14,7 @@
 | **db** | RLS, `CHECK` 제약, 트리거, DB 함수. **앱을 거치지 않고** 공격자처럼 Supabase API를 직접 호출 | Vitest + supabase-js | 로컬 Supabase (Docker) | 수십 초 |
 | **e2e** | 화면 흐름, 화면별 상태, 페이지·Server Action 접근 차단 | Playwright | 로컬 Next.js + 로컬 Supabase | 수 분 |
 | **perf** | NFR-6 응답 시간 | Vitest + supabase-js | 로컬 Supabase | 수십 초 |
-| **정적 검사** | lint, 타입, 시크릿 스캔, 요구사항 추적성 | ESLint, `tsc`, gitleaks, 추적성 스크립트 | Node | 수 초 |
+| **정적 검사** | lint, 타입, 시크릿 스캔, 요구사항 추적성 | ESLint, `tsc`, 비밀 값 스캔 테스트(`tests/unit/secrets.test.ts`, MVP에서 gitleaks 대신), 추적성 스크립트 | Node | 수 초 |
 
 - db 테스트를 SQL(pgTAP)이 아니라 supabase-js로 쓰는 이유: SECURITY의 공격자 A1·A3가 실제로 쓰는 경로(공개 publishable 키 + REST API)를 그대로 재현할 수 있고, 앱과 같은 언어(TypeScript)를 쓴다.
 
